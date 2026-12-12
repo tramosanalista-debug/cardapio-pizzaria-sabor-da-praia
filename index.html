@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pizzaria Sabor da Praia | Pizza artesanal em Praia Grande - SP</title>
+  <meta name="description" content="Pizza artesanal na Praia Grande. Veja o cardápio, monte seu pedido e finalize pelo WhatsApp. Entrega rápida ou retirada no local." />
+  <meta name="theme-color" content="#8B0000" />
+  <!-- Pré-visualização ao compartilhar o link no WhatsApp/Instagram -->
+  <meta property="og:title" content="Pizzaria Sabor da Praia" />
+  <meta property="og:description" content="Pizza artesanal na Praia Grande. Peça pelo cardápio digital!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&q=70" />
+
+  <!-- Fonte Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind via CDN + cores da marca -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Poppins', 'sans-serif'] },
+          colors: { vinho: '#8B0000', sol: '#FFC107', carvao: '#1A1A1A' }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent; }
+    @keyframes pulo { 0%{transform:scale(1)} 40%{transform:scale(1.25)} 100%{transform:scale(1)} }
+    .pulo { animation: pulo .45s ease; }
+    @keyframes subir { 0%{opacity:0; transform:translate(-50%,20px)} 15%{opacity:1; transform:translate(-50%,0)} 85%{opacity:1} 100%{opacity:0; transform:translate(-50%,-10px)} }
+    .toast { animation: subir 1.8s ease forwards; }
+    .sem-scroll::-webkit-scrollbar { display: none; }
+    .sem-scroll { scrollbar-width: none; }
+    body.travado { overflow: hidden; }
+    details summary { list-style: none; cursor: pointer; }
+    details summary::-webkit-details-marker { display: none; }
+    details[open] .seta { transform: rotate(180deg); }
+  </style>
+</head>
+
+<body class="bg-gray-50 text-carvao pb-24">
+
+  <!-- ===================== TOPO FIXO ===================== -->
+  <header class="sticky top-0 z-40 bg-vinho text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <h1 class="font-extrabold text-base sm:text-xl leading-tight truncate">🍕 Pizzaria Sabor da Praia</h1>
+        <p id="statusLoja" class="text-xs sm:text-sm text-sol font-medium truncate">Verificando horário...</p>
+      </div>
+      <button id="btnAbrirCarrinho" class="shrink-0 bg-sol text-carvao font-bold text-sm sm:text-base px-4 py-3 rounded-full active:scale-95 transition">
+        🛒 Ver Carrinho (<span id="contadorTopo">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================== BANNER ===================== -->
+  <!-- Fundo vinho de reserva: se a foto não carregar, o banner continua com altura e texto legível -->
+  <section class="relative overflow-hidden bg-gradient-to-br from-vinho to-carvao">
+    <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1400&q=70"
+         alt="Pizza artesanal" class="absolute inset-0 w-full h-full object-cover" fetchpriority="high"
+         onerror="this.remove()" />
+    <div class="relative z-10 min-h-[22rem] sm:min-h-[26rem] bg-gradient-to-t from-carvao/90 via-carvao/50 to-carvao/20 flex items-end sm:items-center">
+      <div class="max-w-5xl mx-auto w-full px-4 py-8">
+        <h2 class="text-white text-3xl sm:text-5xl font-extrabold leading-tight max-w-xl">Pizza artesanal na Praia Grande</h2>
+        <p class="text-gray-200 mt-2 text-sm sm:text-base">Massa leve, ingredientes frescos e entrega rápida.</p>
+        <div class="mt-4 flex flex-col sm:flex-row gap-3">
+          <a href="#cardapio" class="bg-sol text-carvao font-bold text-center px-6 py-4 rounded-xl text-base active:scale-95 transition">Ver Cardápio</a>
+          <a id="linkBannerZap" href="#" target="_blank" rel="noopener"
+             class="bg-white text-vinho font-bold text-center px-6 py-4 rounded-xl text-base active:scale-95 transition">Pedir no WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FAIXA DE DESTAQUES ===================== -->
+  <section class="bg-white border-b">
+    <div class="max-w-5xl mx-auto px-4 py-4 grid grid-cols-3 gap-2 text-center text-xs sm:text-sm font-semibold">
+      <div><div class="text-2xl">🔥</div>Pizza artesanal</div>
+      <div><div class="text-2xl">🛵</div>Entrega em 30-45 min</div>
+      <div><div class="text-2xl">💳</div>Pix, dinheiro e cartão</div>
+    </div>
+  </section>
+
+  <main class="max-w-5xl mx-auto px-4">
+
+    <!-- ===================== BUSCA + CATEGORIAS ===================== -->
+    <section id="cardapio" class="pt-6 scroll-mt-20">
+      <h2 class="text-2xl font-extrabold text-vinho mb-3">Cardápio</h2>
+      <input id="busca" type="search" placeholder="🔍 Buscar no cardápio (ex: calabresa)"
+             class="w-full border border-gray-300 rounded-xl px-4 py-3 text-base bg-white focus:outline-none focus:ring-2 focus:ring-sol" />
+      <div id="categorias" class="sem-scroll flex gap-2 overflow-x-auto -mx-4 px-4 sticky top-[68px] z-30 bg-gray-50 py-3"></div>
+    </section>
+
+    <!-- ===================== LISTA DE PRODUTOS ===================== -->
+    <section id="listaProdutos" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-1 mb-10"></section>
+
+    <!-- ===================== COMO FUNCIONA ===================== -->
+    <section class="mb-10">
+      <h2 class="text-2xl font-extrabold text-vinho mb-4">Como funciona</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl p-5 shadow-sm text-center">
+          <div class="mx-auto w-12 h-12 rounded-full bg-sol text-carvao font-extrabold text-xl flex items-center justify-center">1</div>
+          <h3 class="font-bold mt-3">Escolha</h3>
+          <p class="text-sm text-gray-600 mt-1">Navegue pelo cardápio e escolha o tamanho das suas pizzas e as bebidas.</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm text-center">
+          <div class="mx-auto w-12 h-12 rounded-full bg-sol text-carvao font-extrabold text-xl flex items-center justify-center">2</div>
+          <h3 class="font-bold mt-3">Monte seu pedido</h3>
+          <p class="text-sm text-gray-600 mt-1">Ajuste as quantidades e preencha seus dados de entrega ou retirada.</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm text-center">
+          <div class="mx-auto w-12 h-12 rounded-full bg-sol text-carvao font-extrabold text-xl flex items-center justify-center">3</div>
+          <h3 class="font-bold mt-3">Envie no WhatsApp</h3>
+          <p class="text-sm text-gray-600 mt-1">O pedido vai pronto para a gente. É só confirmar!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ENTREGA E PAGAMENTO ===================== -->
+    <section class="mb-10">
+      <h2 class="text-2xl font-extrabold text-vinho mb-4">Entrega e pagamento</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-5 shadow-sm">
+          <h3 class="font-bold mb-2">🛵 Taxa de entrega por bairro</h3>
+          <ul id="listaTaxas" class="text-sm divide-y"></ul>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm text-sm space-y-3">
+          <div>
+            <h3 class="font-bold mb-1">💳 Formas de pagamento</h3>
+            <p class="text-gray-700">Pix, dinheiro (informe o troco) e cartão de crédito ou débito na entrega.</p>
+          </div>
+          <div>
+            <h3 class="font-bold mb-1">⏱ Tempo de entrega</h3>
+            <p class="text-gray-700">Em média de 30 a 45 minutos, podendo variar nos horários de pico.</p>
+          </div>
+          <div>
+            <h3 class="font-bold mb-1">🏪 Retirada no local</h3>
+            <p class="text-gray-700">Prefere buscar? Escolha "Retirar no local" no pedido e não pague taxa de entrega.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SOBRE ===================== -->
+    <!-- EDITE este texto com a história real da pizzaria -->
+    <section class="mb-10 bg-white rounded-2xl p-5 shadow-sm">
+      <h2 class="text-2xl font-extrabold text-vinho mb-2">Sobre a Sabor da Praia</h2>
+      <p class="text-sm text-gray-700 leading-relaxed">
+        Somos uma pizzaria artesanal da Praia Grande, feita para quem gosta de pizza de verdade:
+        massa preparada com cuidado, ingredientes selecionados e muito sabor. Peça pelo cardápio digital
+        e receba quentinha em casa, ou venha buscar no balcão.
+      </p>
+    </section>
+
+    <!-- ===================== AVALIAÇÕES (somente reais) ===================== -->
+    <section id="secaoAvaliacoes" class="mb-10 hidden">
+      <h2 class="text-2xl font-extrabold text-vinho mb-4">O que dizem nossos clientes</h2>
+      <div id="listaAvaliacoes" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ===================== PERGUNTAS FREQUENTES ===================== -->
+    <section class="mb-10">
+      <h2 class="text-2xl font-extrabold text-vinho mb-4">Perguntas frequentes</h2>
+      <div class="space-y-2">
+        <details class="bg-white rounded-xl shadow-sm p-4">
+          <summary class="font-semibold flex justify-between items-center">Como faço meu pedido? <span class="seta transition">⌄</span></summary>
+          <p class="text-sm text-gray-700 mt-2">Adicione os itens ao carrinho, preencha seus dados e toque em "Finalizar Pedido no WhatsApp". A mensagem já vai pronta, é só enviar.</p>
+        </details>
+        <details class="bg-white rounded-xl shadow-sm p-4">
+          <summary class="font-semibold flex justify-between items-center">Qual o tamanho das pizzas? <span class="seta transition">⌄</span></summary>
+          <p class="text-sm text-gray-700 mt-2">Temos Média (6 fatias) e Grande (8 fatias). Você escolhe o tamanho em cada pizza antes de adicionar.</p>
+        </details>
+        <details class="bg-white rounded-xl shadow-sm p-4">
+          <summary class="font-semibold flex justify-between items-center">Posso pagar na entrega? <span class="seta transition">⌄</span></summary>
+          <p class="text-sm text-gray-700 mt-2">Sim. Aceitamos Pix, dinheiro e cartão na entrega. Se for dinheiro, informe para quanto precisa de troco.</p>
+        </details>
+        <details class="bg-white rounded-xl shadow-sm p-4">
+          <summary class="font-semibold flex justify-between items-center">Vocês entregam no meu bairro? <span class="seta transition">⌄</span></summary>
+          <p class="text-sm text-gray-700 mt-2">Veja a lista de bairros e taxas acima. Se o seu não estiver na lista, escolha "Outro" e confirmamos pelo WhatsApp.</p>
+        </details>
+        <details class="bg-white rounded-xl shadow-sm p-4">
+          <summary class="font-semibold flex justify-between items-center">Posso pedir sem algum ingrediente? <span class="seta transition">⌄</span></summary>
+          <p class="text-sm text-gray-700 mt-2">Pode! Use o campo "Observação" do pedido, por exemplo: "sem cebola".</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== RODAPÉ ===================== -->
+  <footer class="bg-carvao text-gray-300">
+    <div class="max-w-5xl mx-auto px-4 py-8 grid gap-6 sm:grid-cols-3 text-sm">
+      <div>
+        <h3 class="text-white font-bold mb-1">Pizzaria Sabor da Praia</h3>
+        <p>Pizza artesanal na Praia Grande - SP</p>
+      </div>
+      <div>
+        <h3 class="text-white font-bold mb-1">Endereço</h3>
+        <!-- TROQUE pelo endereço real (e ajuste o link do mapa no script: LINK_MAPA) -->
+        <p>Av. Presidente Costa e Silva, 1000<br />Boqueirão, Praia Grande - SP</p>
+        <a id="linkMapa" href="#" target="_blank" rel="noopener" class="text-sol font-semibold inline-block mt-1">📍 Ver no mapa</a>
+      </div>
+      <div>
+        <h3 class="text-white font-bold mb-1">Horário</h3>
+        <p>Terça a Domingo, 18h às 23h<br />Segunda: fechado</p>
+        <a href="https://instagram.com/sabordapraia" target="_blank" rel="noopener" class="text-sol font-semibold inline-block mt-1">📸 @sabordapraia</a>
+      </div>
+    </div>
+    <p class="text-center text-xs text-gray-500 pb-6">© <span id="ano"></span> Pizzaria Sabor da Praia. Todos os direitos reservados.</p>
+  </footer>
+
+  <!-- ===================== BARRA FIXA DO CARRINHO (celular) ===================== -->
+  <button id="barraCarrinho" class="hidden fixed bottom-0 inset-x-0 z-40 bg-vinho text-white px-5 py-4 flex items-center justify-between shadow-2xl active:brightness-110">
+    <span class="font-semibold"><span id="barraQtd">0</span> item(ns)</span>
+    <span class="font-bold">Ver carrinho • <span id="barraTotal">R$ 0,00</span></span>
+  </button>
+
+  <!-- ===================== BOTÃO FLUTUANTE WHATSAPP ===================== -->
+  <a id="zapFlutuante" href="#" target="_blank" rel="noopener" aria-label="Falar no WhatsApp"
+     class="fixed bottom-5 right-5 z-30 w-16 h-16 rounded-full bg-[#25D366] shadow-xl flex items-center justify-center active:scale-95 transition-all">
+    <svg viewBox="0 0 32 32" class="w-9 h-9 fill-white" aria-hidden="true">
+      <path d="M16.003 3C9.373 3 4 8.373 4 15.003c0 2.65.867 5.1 2.33 7.09L5 29l7.1-1.86a11.94 11.94 0 0 0 3.9.66C22.63 27.8 28 22.43 28 15.8 28 9.17 22.633 3 16.003 3zm0 21.8c-1.2 0-2.37-.32-3.4-.93l-.25-.15-4.2 1.1 1.12-4.1-.16-.26a9.74 9.74 0 0 1-1.5-5.2c0-5.4 4.4-9.8 9.8-9.8s9.8 4.4 9.8 9.8-4.4 9.54-9.2 9.54zm5.4-7.3c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.6-.92-2.2-.24-.58-.48-.5-.67-.5h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.5.7.3 1.26.48 1.7.62.72.23 1.37.2 1.88.12.57-.08 1.75-.72 2-1.4.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35z"/>
+    </svg>
+  </a>
+
+  <!-- ===================== CARRINHO (GAVETA LATERAL) ===================== -->
+  <div id="fundoCarrinho" class="fixed inset-0 bg-black/60 z-50 hidden"></div>
+  <aside id="carrinho" class="fixed top-0 right-0 h-full w-full sm:max-w-md bg-white z-50 shadow-2xl translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="flex items-center justify-between px-4 py-4 bg-vinho text-white">
+      <h2 class="text-lg font-bold">🛒 Seu pedido</h2>
+      <button id="btnFecharCarrinho" class="w-10 h-10 text-2xl leading-none rounded-full hover:bg-white/10" aria-label="Fechar">✕</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-4 py-4 space-y-5">
+      <div id="itensCarrinho" class="space-y-3"></div>
+
+      <div id="resumo" class="bg-gray-50 rounded-xl p-4 text-sm space-y-1 hidden">
+        <div class="flex justify-between"><span>Subtotal</span><span id="subtotal">R$ 0,00</span></div>
+        <div class="flex justify-between"><span>Taxa de entrega</span><span id="taxa">R$ 0,00</span></div>
+        <div class="flex justify-between font-extrabold text-base pt-2 border-t mt-2"><span>Total</span><span id="total" class="text-vinho">R$ 0,00</span></div>
+      </div>
+
+      <form id="formPedido" class="space-y-3" onsubmit="return false">
+        <div>
+          <label class="text-sm font-semibold" for="nome">Nome</label>
+          <input id="nome" type="text" autocomplete="name" placeholder="Seu nome"
+                 class="w-full mt-1 border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-sol" />
+        </div>
+        <div>
+          <label class="text-sm font-semibold" for="tipo">Como quer receber?</label>
+          <select id="tipo" class="w-full mt-1 border border-gray-300 rounded-xl px-4 py-3 text-base bg-white focus:outline-none focus:ring-2 focus:ring-sol">
+            <option value="Entrega">Entrega</option>
+            <option value="Retirada">Retirar no local (sem taxa)</option>
+          </select>
+        </div>
+        <div id="blocoEndereco" class="space-y-3">
+          <div>
+            <label class="text-sm font-semibold" for="endereco">Endereço completo</label>
+            <input id="endereco" type="text" autocomplete="street-address" placeholder="Rua, número, complemento"
+                   class="w-full mt-1 border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-sol" />
+          </div>
+          <div>
+            <label class="text-sm font-semibold" for="bairro">Bairro</label>
+            <select id="bairro" class="w-full mt-1 border border-gray-300 rounded-xl px-4 py-3 text-base bg-white focus:outline-none focus:ring-2 focus:ring-sol"></select>
+          </div>
+        </div>
+        <div>
+          <label class="text-sm font-semibold" for="pagamento">Forma de pagamento</label>
+          <select id="pagamento" class="w-full mt-1 border border-gray-300 rounded-xl px-4 py-3 text-base bg-white focus:outline-none focus:ring-2 focus:ring-sol">
+            <option value="Pix">Pix</option>
+            <option value="Dinheiro">Dinheiro</option>
+            <option value="Cartão">Cartão (na entrega)</option>
+          </select>
+        </div>
+        <div id="blocoTroco" class="hidden">
+          <label class="text-sm font-semibold" for="troco">Troco para quanto?</label>
+          <input id="troco" type="text" inputmode="decimal" placeholder="Ex: 100"
+                 class="w-full mt-1 border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-sol" />
+        </div>
+        <div>
+          <label class="text-sm font-semibold" for="obs">Observação</label>
+          <textarea id="obs" rows="2" placeholder="Ex: sem cebola, ponto de entrega"
+                    class="w-full mt-1 border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-sol"></textarea>
+        </div>
+      </form>
+    </div>
+
+    <div class="p-4 border-t bg-white">
+      <button id="btnFinalizar" disabled
+              class="w-full bg-[#25D366] text-white font-bold text-base py-4 rounded-xl active:scale-95 transition disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed">
+        Finalizar Pedido no WhatsApp
+      </button>
+    </div>
+  </aside>
+
+  <div id="toastArea" class="fixed bottom-28 left-1/2 z-[60] pointer-events-none"></div>
+
+  <script>
+    /* =====================================================
+       CONFIGURAÇÕES — altere aqui
+       ===================================================== */
+    const WHATSAPP_NUMERO = "5513999999999"; // DDI + DDD + número, só dígitos
+    const LINK_MAPA = "https://www.google.com/maps/search/?api=1&query=Av.+Presidente+Costa+e+Silva+Praia+Grande+SP"; // troque pelo link real do Google Maps
+
+    // Horário de funcionamento: dias da semana (0=Dom, 1=Seg, ... 6=Sáb)
+    const DIAS_ABERTO = [0, 2, 3, 4, 5, 6];  // Terça a Domingo
+    const HORA_ABRE = 18;
+    const HORA_FECHA = 23;
+
+    // Bairros e taxa de entrega (valores de exemplo — ajuste os reais)
+    const BAIRROS = [
+      { nome: "Boqueirão", taxa: 5 },
+      { nome: "Av. Presidente Costa e Silva", taxa: 5 },
+      { nome: "Ocian", taxa: 6 },
+      { nome: "Caiçara", taxa: 6 },
+      { nome: "Aviação", taxa: 6 },
+      { nome: "Guilhermina", taxa: 6 },
+      { nome: "Tupi", taxa: 7 },
+      { nome: "Canto do Forte", taxa: 7 },
+      { nome: "Vila Mirim", taxa: 8 },
+      { nome: "Maracanã", taxa: 8 },
+      { nome: "Outro (confirmar no WhatsApp)", taxa: 10 }
+    ];
+
+    // Avaliações REAIS de clientes (vazio = seção escondida).
+    // Formato: { nome: "Nome", bairro: "Boqueirão", texto: "Texto da avaliação." }
+    const AVALIACOES = [];
+
+    /* =====================================================
+       PRODUTOS — edite nomes, preços, tamanhos e fotos
+       tamanhos: lista de opções com preço. Se tiver só 1, o seletor não aparece.
+       destaque: texto de selo (ex: "Mais pedida"). img: opcional (se falhar, mostra o emoji).
+       Os preços abaixo são EXEMPLOS: ajuste para os reais.
+       ===================================================== */
+    const CATEGORIAS = ["Pizzas Salgadas", "Pizzas Doces", "Bebidas", "Sobremesas"];
+    const PIZZA = (m, g) => [{ nome: "Média (6 fatias)", preco: m }, { nome: "Grande (8 fatias)", preco: g }];
+
+    const PRODUTOS = [
+      { id: 1, cat: "Pizzas Salgadas", nome: "Pizza Calabresa", desc: "Molho de tomate, calabresa, cebola, queijo",
+        destaque: "Mais pedida", tamanhos: PIZZA(49.90, 59.90), emoji: "🍕",
+        img: "https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=800&q=70" },
+      { id: 2, cat: "Pizzas Salgadas", nome: "Pizza Frango com Catupiry", desc: "Frango, catupiry original, milho",
+        destaque: "Favorita", tamanhos: PIZZA(54.90, 64.90), emoji: "🍕",
+        img: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=800&q=70" },
+      { id: 3, cat: "Pizzas Salgadas", nome: "Pizza Portuguesa", desc: "Presunto, ovo, ervilha, queijo",
+        tamanhos: PIZZA(52.90, 62.90), emoji: "🍕",
+        img: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=70" },
+      { id: 4, cat: "Pizzas Salgadas", nome: "Pizza Margherita", desc: "Tomate, manjericão, mussarela",
+        tamanhos: PIZZA(44.90, 54.90), emoji: "🍕",
+        img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=70" },
+      { id: 5, cat: "Pizzas Salgadas", nome: "Pizza Mussarela", desc: "Molho de tomate, mussarela, orégano e azeitonas",
+        tamanhos: PIZZA(42.90, 52.90), emoji: "🧀" },
+      { id: 6, cat: "Pizzas Salgadas", nome: "Pizza Quatro Queijos", desc: "Mussarela, provolone, parmesão e catupiry",
+        tamanhos: PIZZA(56.90, 66.90), emoji: "🧀" },
+      { id: 7, cat: "Pizzas Salgadas", nome: "Pizza Atum", desc: "Atum, cebola, mussarela e azeitonas",
+        tamanhos: PIZZA(53.90, 63.90), emoji: "🐟" },
+      { id: 8, cat: "Pizzas Salgadas", nome: "Pizza Bacon", desc: "Bacon crocante, mussarela e cebola",
+        tamanhos: PIZZA(55.90, 65.90), emoji: "🥓" },
+
+      { id: 9, cat: "Pizzas Doces", nome: "Pizza Chocolate com Morango", desc: "Chocolate, morango, leite condensado",
+        destaque: "Mais pedida", tamanhos: PIZZA(39.90, 49.90), emoji: "🍓",
+        img: "https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?auto=format&fit=crop&w=800&q=70" },
+      { id: 10, cat: "Pizzas Doces", nome: "Pizza Banana com Canela", desc: "Banana, açúcar, canela e leite condensado",
+        tamanhos: PIZZA(37.90, 47.90), emoji: "🍌" },
+      { id: 11, cat: "Pizzas Doces", nome: "Pizza Romeu e Julieta", desc: "Mussarela e goiabada",
+        tamanhos: PIZZA(40.90, 50.90), emoji: "🍯" },
+
+      { id: 12, cat: "Bebidas", nome: "Coca-Cola 2L", desc: "Refrigerante gelado, 2 litros",
+        tamanhos: [{ nome: "", preco: 14.90 }], emoji: "🥤",
+        img: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=800&q=70" },
+      { id: 13, cat: "Bebidas", nome: "Guaraná 2L", desc: "Refrigerante gelado, 2 litros",
+        tamanhos: [{ nome: "", preco: 12.90 }], emoji: "🥤",
+        img: "https://images.unsplash.com/photo-1581006852262-e4307cf6283a?auto=format&fit=crop&w=800&q=70" },
+      { id: 14, cat: "Bebidas", nome: "Refrigerante Lata", desc: "Lata 350ml. Coca-Cola ou Guaraná (informe na observação)",
+        tamanhos: [{ nome: "", preco: 6.50 }], emoji: "🥫" },
+      { id: 15, cat: "Bebidas", nome: "Água Mineral", desc: "Garrafa 500ml, com ou sem gás",
+        tamanhos: [{ nome: "", preco: 4.00 }], emoji: "💧" },
+
+      { id: 16, cat: "Sobremesas", nome: "Brownie com Sorvete", desc: "Brownie quentinho com bola de sorvete de creme",
+        tamanhos: [{ nome: "", preco: 18.90 }], emoji: "🍫",
+        img: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=800&q=70" },
+      { id: 17, cat: "Sobremesas", nome: "Pudim", desc: "Fatia de pudim de leite condensado",
+        tamanhos: [{ nome: "", preco: 12.90 }], emoji: "🍮" }
+    ];
+
+    /* =====================================================
+       ESTADO
+       ===================================================== */
+    let categoriaAtual = CATEGORIAS[0];
+    let termoBusca = "";
+    let carrinho = {};     // { "idProduto-idxTamanho": quantidade }
+    let tamanhoSel = {};   // { idProduto: idxTamanho } escolhido no cardápio
+
+    const $ = (id) => document.getElementById(id);
+    const dinheiro = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const semAcento = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const prod = (id) => PRODUTOS.find((p) => p.id == id);
+    const idxPadrao = (p) => p.tamanhos.length - 1; // padrão: maior tamanho
+    const tamAtual = (p) => (tamanhoSel[p.id] !== undefined ? tamanhoSel[p.id] : idxPadrao(p));
+
+    /* =====================================================
+       CARRINHO SALVO NO NAVEGADOR (não quebra se bloqueado)
+       ===================================================== */
+    function salvarCarrinho() {
+      try { localStorage.setItem("carrinho_sabor_praia_v2", JSON.stringify(carrinho)); } catch (e) {}
+    }
+    function carregarCarrinho() {
+      try {
+        const salvo = JSON.parse(localStorage.getItem("carrinho_sabor_praia_v2") || "{}");
+        Object.keys(salvo).forEach((k) => {
+          const [id, i] = k.split("-");
+          const p = prod(id);
+          if (p && p.tamanhos[i] && salvo[k] > 0) carrinho[k] = salvo[k];
+        });
+      } catch (e) { carrinho = {}; }
+    }
+
+    /* =====================================================
+       STATUS ABERTO / FECHADO (horário de Brasília)
+       ===================================================== */
+    function atualizarStatus() {
+      const agora = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
+      const aberto = DIAS_ABERTO.includes(agora.getDay()) && agora.getHours() >= HORA_ABRE && agora.getHours() < HORA_FECHA;
+      $("statusLoja").textContent = aberto
+        ? "Aberto agora - Entrega em 30-45 min"
+        : "Fechado agora - Abrimos Ter a Dom, 18h às 23h";
+    }
+
+    /* =====================================================
+       CATEGORIAS E PRODUTOS
+       ===================================================== */
+    function renderCategorias() {
+      $("categorias").innerHTML = CATEGORIAS.map((c) => {
+        const ativa = c === categoriaAtual && !termoBusca;
+        return `<button data-cat="${c}" class="shrink-0 px-5 py-3 rounded-full text-sm font-semibold border transition active:scale-95 ${
+          ativa ? "bg-vinho text-white border-vinho" : "bg-white text-carvao border-gray-300"}">${c}</button>`;
+      }).join("");
+    }
+
+    function renderProdutos() {
+      let lista;
+      if (termoBusca) {
+        const t = semAcento(termoBusca);
+        lista = PRODUTOS.filter((p) => semAcento(p.nome + " " + p.desc).includes(t));
+      } else {
+        lista = PRODUTOS.filter((p) => p.cat === categoriaAtual);
+      }
+
+      if (!lista.length) {
+        $("listaProdutos").innerHTML = `<p class="text-gray-500 col-span-full text-center py-10">Nenhum item encontrado. Tente outra busca.</p>`;
+        return;
+      }
+
+      $("listaProdutos").innerHTML = lista.map((p) => {
+        const i = tamAtual(p);
+        const seletor = p.tamanhos.length > 1 ? `
+          <div class="flex gap-2 mt-3">
+            ${p.tamanhos.map((t, k) => `
+              <button data-tam="${p.id}:${k}" class="flex-1 text-xs font-semibold py-2 rounded-lg border transition ${
+                k === i ? "bg-carvao text-white border-carvao" : "bg-white text-carvao border-gray-300"}">${t.nome}</button>`).join("")}
+          </div>` : "";
+        const selo = p.destaque ? `<span class="absolute top-3 left-3 z-10 bg-sol text-carvao text-xs font-bold px-3 py-1 rounded-full shadow">⭐ ${p.destaque}</span>` : "";
+        const foto = p.img ? `<img src="${p.img}" alt="${p.nome}" loading="lazy" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()" />` : "";
+        return `
+        <article class="bg-white rounded-2xl shadow-sm overflow-hidden flex flex-col">
+          <div class="relative h-48 bg-gradient-to-br from-sol/30 to-vinho/20 flex items-center justify-center text-6xl">
+            <span aria-hidden="true">${p.emoji}</span>${foto}${selo}
+          </div>
+          <div class="p-4 flex-1 flex flex-col">
+            <h3 class="font-bold text-lg leading-tight">${p.nome}</h3>
+            <p class="text-sm text-gray-600 mt-1 flex-1">${p.desc}</p>
+            ${seletor}
+            <div class="flex items-center justify-between mt-4">
+              <span class="text-xl font-extrabold text-vinho">${dinheiro(p.tamanhos[i].preco)}</span>
+              <button data-add="${p.id}" aria-label="Adicionar ${p.nome}"
+                      class="w-12 h-12 rounded-full bg-sol text-carvao text-3xl font-bold leading-none flex items-center justify-center active:scale-90 transition">+</button>
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+    }
+
+    /* =====================================================
+       AÇÕES DO CARRINHO
+       ===================================================== */
+    function adicionar(id, botao) {
+      const p = prod(id);
+      const chave = `${id}-${tamAtual(p)}`;
+      carrinho[chave] = (carrinho[chave] || 0) + 1;
+      salvarCarrinho();
+      atualizarCarrinho();
+
+      const topo = $("btnAbrirCarrinho");
+      topo.classList.remove("pulo"); void topo.offsetWidth; topo.classList.add("pulo");
+
+      const t = document.createElement("div");
+      t.className = "toast bg-carvao text-white text-sm font-semibold px-4 py-3 rounded-full shadow-lg whitespace-nowrap";
+      t.textContent = `✓ ${p.nome} adicionado`;
+      $("toastArea").appendChild(t);
+      setTimeout(() => t.remove(), 1800);
+
+      if (botao) { botao.textContent = "✓"; setTimeout(() => (botao.textContent = "+"), 700); }
+    }
+
+    function alterarQtd(chave, delta) {
+      carrinho[chave] = (carrinho[chave] || 0) + delta;
+      if (carrinho[chave] <= 0) delete carrinho[chave];
+      salvarCarrinho();
+      atualizarCarrinho();
+    }
+
+    function remover(chave) {
+      delete carrinho[chave];
+      salvarCarrinho();
+      atualizarCarrinho();
+    }
+
+    function taxaDoBairro() {
+      const b = BAIRROS.find((x) => x.nome === $("bairro").value);
+      return b ? b.taxa : 0;
+    }
+
+    function totais() {
+      const subtotal = Object.keys(carrinho).reduce((soma, k) => {
+        const [id, i] = k.split("-");
+        return soma + prod(id).tamanhos[i].preco * carrinho[k];
+      }, 0);
+      const entrega = subtotal > 0 && $("tipo").value === "Entrega" ? taxaDoBairro() : 0;
+      return { subtotal, entrega, total: subtotal + entrega };
+    }
+
+    function atualizarCarrinho() {
+      const chaves = Object.keys(carrinho);
+      const qtdTotal = chaves.reduce((s, k) => s + carrinho[k], 0);
+      $("contadorTopo").textContent = qtdTotal;
+
+      if (chaves.length === 0) {
+        $("itensCarrinho").innerHTML = `<p class="text-center text-gray-500 py-8">Seu carrinho está vazio.<br />Escolha algo gostoso no cardápio! 🍕</p>`;
+        $("resumo").classList.add("hidden");
+      } else {
+        $("itensCarrinho").innerHTML = chaves.map((k) => {
+          const [id, i] = k.split("-");
+          const p = prod(id), t = p.tamanhos[i], q = carrinho[k];
+          return `
+          <div class="flex items-center gap-3 bg-white border rounded-xl p-3">
+            <div class="flex-1 min-w-0">
+              <p class="font-semibold text-sm leading-tight">${p.nome}</p>
+              ${t.nome ? `<p class="text-xs text-gray-500">${t.nome}</p>` : ""}
+              <p class="text-vinho font-bold text-sm mt-1">${dinheiro(t.preco * q)}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button data-menos="${k}" class="w-9 h-9 rounded-full bg-gray-100 text-xl font-bold active:scale-90" aria-label="Diminuir">−</button>
+              <span class="w-6 text-center font-bold">${q}</span>
+              <button data-mais="${k}" class="w-9 h-9 rounded-full bg-sol text-xl font-bold active:scale-90" aria-label="Aumentar">+</button>
+            </div>
+            <button data-remover="${k}" class="text-gray-400 hover:text-red-600 text-lg w-8 h-8" aria-label="Remover item">🗑</button>
+          </div>`;
+        }).join("");
+
+        const t = totais();
+        $("subtotal").textContent = dinheiro(t.subtotal);
+        $("taxa").textContent = $("tipo").value === "Entrega" ? dinheiro(t.entrega) : "Grátis (retirada)";
+        $("total").textContent = dinheiro(t.total);
+        $("resumo").classList.remove("hidden");
+      }
+
+      $("btnFinalizar").disabled = chaves.length === 0;
+
+      // Barra fixa inferior (aparece só com itens) e posição do botão do WhatsApp
+      const tem = chaves.length > 0;
+      $("barraCarrinho").classList.toggle("hidden", !tem);
+      $("zapFlutuante").classList.toggle("bottom-5", !tem);
+      $("zapFlutuante").classList.toggle("bottom-24", tem);
+      $("barraQtd").textContent = qtdTotal;
+      $("barraTotal").textContent = dinheiro(totais().total);
+    }
+
+    /* =====================================================
+       ABRIR / FECHAR CARRINHO
+       ===================================================== */
+    function abrirCarrinho() {
+      $("carrinho").classList.remove("translate-x-full");
+      $("fundoCarrinho").classList.remove("hidden");
+      document.body.classList.add("travado");
+    }
+    function fecharCarrinho() {
+      $("carrinho").classList.add("translate-x-full");
+      $("fundoCarrinho").classList.add("hidden");
+      document.body.classList.remove("travado");
+    }
+
+    /* =====================================================
+       WHATSAPP — gera a mensagem e abre o link
+       ===================================================== */
+    function montarMensagem() {
+      const t = totais();
+      const retirada = $("tipo").value === "Retirada";
+      const pagamento = $("pagamento").value;
+      const troco = $("troco").value.trim();
+      const obs = $("obs").value.trim();
+
+      let msg = "Olá! Quero fazer um pedido:\n";
+      Object.keys(carrinho).forEach((k) => {
+        const [id, i] = k.split("-");
+        const p = prod(id), tam = p.tamanhos[i], q = carrinho[k];
+        const nomeTam = tam.nome ? ` (${tam.nome.split(" ")[0]})` : "";
+        msg += `*${q}x ${p.nome}${nomeTam} - ${dinheiro(tam.preco * q)}*\n`;
+      });
+      msg += `\nSubtotal: ${dinheiro(t.subtotal)}`;
+      msg += retirada ? `\nEntrega: Retirada no local` : `\nEntrega: ${dinheiro(t.entrega)}`;
+      msg += `\nTotal: ${dinheiro(t.total)}\n`;
+      msg += `\nNome: ${$("nome").value.trim()}`;
+      if (!retirada) msg += `\nEndereço: ${$("endereco").value.trim()} - ${$("bairro").value}`;
+      msg += `\nPagamento: ${pagamento}`;
+      if (pagamento === "Dinheiro" && troco) msg += `\nTroco para: R$ ${troco}`;
+      if (obs) msg += `\nObs: ${obs}`;
+      return msg;
+    }
+
+    function finalizarPedido() {
+      if (Object.keys(carrinho).length === 0) return;
+      if (!$("nome").value.trim()) { alert("Por favor, informe seu nome."); $("nome").focus(); return; }
+      if ($("tipo").value === "Entrega" && !$("endereco").value.trim()) {
+        alert("Por favor, informe seu endereço completo."); $("endereco").focus(); return;
+      }
+      const url = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(montarMensagem())}`;
+      window.open(url, "_blank", "noopener");
+    }
+
+    function linkZapSimples() {
+      const msg = "Olá! Gostaria de fazer um pedido na Pizzaria Sabor da Praia.";
+      return `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(msg)}`;
+    }
+
+    /* =====================================================
+       AVALIAÇÕES REAIS (se houver)
+       ===================================================== */
+    function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+    function renderAvaliacoes() {
+      if (!AVALIACOES.length) return;
+      $("secaoAvaliacoes").classList.remove("hidden");
+      $("listaAvaliacoes").innerHTML = AVALIACOES.map((a) => `
+        <div class="bg-white rounded-2xl p-5 shadow-sm">
+          <div class="text-sol text-lg" aria-label="5 estrelas">★★★★★</div>
+          <p class="text-sm text-gray-700 mt-2">"${esc(a.texto)}"</p>
+          <p class="text-sm font-bold mt-3">${esc(a.nome)} <span class="font-normal text-gray-500">- ${esc(a.bairro)}</span></p>
+        </div>`).join("");
+    }
+
+    /* =====================================================
+       EVENTOS
+       ===================================================== */
+    document.addEventListener("click", (e) => {
+      const el = e.target.closest("button");
+      if (!el) return;
+      if (el.dataset.cat) { categoriaAtual = el.dataset.cat; termoBusca = ""; $("busca").value = ""; renderCategorias(); renderProdutos(); }
+      else if (el.dataset.tam) { const [id, k] = el.dataset.tam.split(":"); tamanhoSel[id] = Number(k); renderProdutos(); }
+      else if (el.dataset.add) adicionar(el.dataset.add, el);
+      else if (el.dataset.mais) alterarQtd(el.dataset.mais, 1);
+      else if (el.dataset.menos) alterarQtd(el.dataset.menos, -1);
+      else if (el.dataset.remover) remover(el.dataset.remover);
+    });
+
+    $("busca").addEventListener("input", (e) => { termoBusca = e.target.value.trim(); renderCategorias(); renderProdutos(); });
+    $("btnAbrirCarrinho").addEventListener("click", abrirCarrinho);
+    $("barraCarrinho").addEventListener("click", abrirCarrinho);
+    $("btnFecharCarrinho").addEventListener("click", fecharCarrinho);
+    $("fundoCarrinho").addEventListener("click", fecharCarrinho);
+    $("btnFinalizar").addEventListener("click", finalizarPedido);
+    $("pagamento").addEventListener("change", (e) => $("blocoTroco").classList.toggle("hidden", e.target.value !== "Dinheiro"));
+    $("bairro").addEventListener("change", atualizarCarrinho);
+    $("tipo").addEventListener("change", (e) => {
+      $("blocoEndereco").classList.toggle("hidden", e.target.value === "Retirada");
+      atualizarCarrinho();
+    });
+
+    /* =====================================================
+       INICIALIZAÇÃO
+       ===================================================== */
+    function iniciar() {
+      $("ano").textContent = new Date().getFullYear();
+      $("bairro").innerHTML = BAIRROS.map((b) => `<option value="${b.nome}">${b.nome}</option>`).join("");
+      $("listaTaxas").innerHTML = BAIRROS.map((b) =>
+        `<li class="flex justify-between py-2"><span>${b.nome}</span><span class="font-semibold">${dinheiro(b.taxa)}</span></li>`).join("");
+      $("linkBannerZap").href = linkZapSimples();
+      $("zapFlutuante").href = linkZapSimples();
+      $("linkMapa").href = LINK_MAPA;
+
+      carregarCarrinho();
+      atualizarStatus();
+      setInterval(atualizarStatus, 60000);
+      renderCategorias();
+      renderProdutos();
+      renderAvaliacoes();
+      atualizarCarrinho();
+    }
+    iniciar();
+  </script>
+</body>
+</html>
