@@ -2,7 +2,7 @@
 
 Cardápio digital mobile-first para uma pizzaria de Praia Grande - SP. O cliente escolhe os itens, monta o pedido e o envia **já formatado pelo WhatsApp**, sem precisar de backend.
 
-🔗 **Site no ar:** [COLE AQUI O LINK DO VERCEL](https://seu-link.vercel.app)
+🔗 **Site no ar: http://cardapio-pizzaria-sabor-da-praia.vercel.app/
 
 ![Prévia do cardápio](img/previa.png)
 
